@@ -47,9 +47,7 @@ class MovieViewModel @Inject constructor(
                 emit(MovieState.Loading)
                 fetchMoviesForQueryUseCase(query).onFailure {
                     emit(
-                        MovieState.Failure(
-                            it.message ?: "Unknown Error occurred, please try again in sometime"
-                        )
+                        MovieState.Failure( "No movies found for query: \"$query\"")
                     )
                 }.onSuccess { movies ->
                     if (movies.isEmpty()) {

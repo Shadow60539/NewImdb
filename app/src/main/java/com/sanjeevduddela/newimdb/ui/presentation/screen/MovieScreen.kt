@@ -7,6 +7,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -32,9 +33,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
+import coil.compose.AsyncImage
+import com.sanjeevduddela.newimdb.R
 import com.sanjeevduddela.newimdb.viewmodel.behavior.MovieEvent
 import com.sanjeevduddela.newimdb.viewmodel.behavior.MovieState
 import com.sanjeevduddela.newimdb.viewmodel.behavior.MovieUiState
@@ -54,8 +58,8 @@ fun MovieScreen(
 
         Crossfade(uiState) { state ->
             when (state) {
-                is MovieState.Empty -> EmptyComponent(Modifier, state.text)
-                is MovieState.Failure -> EmptyComponent(Modifier, state.text)
+                is MovieState.Empty -> EmptyComponent(Modifier.padding(top = 40.dp).fillMaxWidth(), state.text)
+                is MovieState.Failure -> EmptyComponent(Modifier.padding(top = 40.dp).fillMaxWidth(), state.text)
                 is MovieState.Loading -> LoadingComponent(Modifier)
                 is MovieState.Success -> SuccessComponent(Modifier, state)
             }
@@ -66,14 +70,14 @@ fun MovieScreen(
 
 @Composable
 fun EmptyComponent(modifier: Modifier = Modifier, text: String) {
-    Text(text, style = MaterialTheme.typography.labelLarge, modifier = modifier)
+    Text(text, style = MaterialTheme.typography.labelLarge, modifier = modifier, textAlign = TextAlign.Center)
 }
 
 @Composable
 fun SuccessComponent(modifier: Modifier = Modifier, uiState: MovieState.Success) {
     LazyVerticalGrid(GridCells.Fixed(2), contentPadding = PaddingValues(vertical = 20.dp)) {
         items(uiState.movies) { movie ->
-            MovieItemComponent(Modifier.padding(vertical = 8.dp, horizontal = 4.dp), movie)
+            MovieItemComponent(Modifier.padding(vertical = 12.dp, horizontal = 4.dp), movie)
         }
     }
 }
@@ -82,7 +86,7 @@ fun SuccessComponent(modifier: Modifier = Modifier, uiState: MovieState.Success)
 fun LoadingComponent(modifier: Modifier = Modifier) {
     LazyVerticalGrid(GridCells.Fixed(2), contentPadding = PaddingValues(vertical = 20.dp)) {
         items(10) { movie ->
-            ShimmerComponent(Modifier.padding(vertical = 8.dp, horizontal = 4.dp))
+            ShimmerComponent(Modifier.padding(vertical = 12.dp, horizontal = 4.dp).fillMaxWidth().aspectRatio(1 / 1.3f))
         }
     }
 }
@@ -95,8 +99,14 @@ fun ShimmerComponent(modifier: Modifier = Modifier) {
     )
     val startOffset = Offset(animX - 1000f, 0f)
     val endOffset = Offset(animX, 1000f)
-    val shimmerColors = listOf(Color(0xFFE0E0E0), Color(0xFFF5F5F5), Color(0xFFE0E0E0))
-    Box(modifier.background(Brush.linearGradient(shimmerColors, startOffset, endOffset)))
+    val shimmerColors = if (isSystemInDarkTheme()) listOf(
+        Color(0xFF2C2C2C),
+        Color(0xFF3A3A3A),
+        Color(0xFF2C2C2C)
+    ) else {
+        listOf(Color(0xFFE0E0E0), Color(0xFFF5F5F5), Color(0xFFE0E0E0))
+    }
+    Box(modifier.background(Brush.linearGradient(shimmerColors, startOffset, endOffset), RoundedCornerShape(8.dp)))
 }
 
 @Composable
@@ -130,11 +140,15 @@ fun MovieItemComponent(modifier: Modifier = Modifier, movie: MovieUiState) {
 fun SearchTextFieldComponent(
     modifier: Modifier = Modifier, query: String, onValueChanged: (String) -> Unit
 ) {
-    TextField(value = query, onValueChange = onValueChanged, modifier = modifier, trailingIcon = {
-        IconButton(onClick = {
-            onValueChanged("")
-        }) {
-            Icon(Icons.Default.Clear, contentDescription = "clear")
+    TextField(value = query, onValueChange = onValueChanged, modifier = modifier, placeholder = {
+        Text(stringResource(R.string.search_for_your_favorite_movies), style = MaterialTheme.typography.labelMedium)
+    }, trailingIcon = {
+        if (query.isNotBlank()) {
+            IconButton(onClick = {
+                onValueChanged("")
+            }) {
+                Icon(Icons.Default.Clear, contentDescription = "clear")
+            }
         }
     })
 }

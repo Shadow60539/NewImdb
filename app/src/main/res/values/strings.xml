@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">NewImdb</string>
+    <string name="search_for_your_favorite_movies">Search for your favorite movies...</string>
 </resources>
